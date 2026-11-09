@@ -1,0 +1,29 @@
+sealed class AppException implements Exception {
+  const AppException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => '$runtimeType: $message';
+}
+
+final class VaultNotFoundException extends AppException {
+  const VaultNotFoundException() : super('No active vault exists.');
+}
+
+final class InvalidVaultException extends AppException {
+  const InvalidVaultException()
+      : super(
+          'Unable to unlock the vault. The password may be incorrect or the '
+          'vault may be damaged.',
+        );
+}
+
+final class UnsupportedVaultVersionException extends AppException {
+  const UnsupportedVaultVersionException(int version)
+      : super('Vault format version $version is not supported.');
+}
+
+final class FeatureNotReadyException extends AppException {
+  const FeatureNotReadyException(super.message);
+}
