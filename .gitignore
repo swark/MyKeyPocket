@@ -156,3 +156,6 @@ ios/Flutter/ephemeral/
 
 # Commit the application dependency lockfile despite the generic *.lock rule.
 !pubspec.lock
+
+# Regenerated from ARB files by flutter pub get / flutter gen-l10n.
+/lib/src/l10n/generated/

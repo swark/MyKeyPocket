@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_key_pocket/src/app/app_scope.dart';
+import 'package:my_key_pocket/src/l10n/generated/app_localizations.dart';
 import 'package:my_key_pocket/src/presentation/widgets/vault_actions.dart';
 
 class CreateVaultPage extends StatefulWidget {
@@ -22,9 +23,10 @@ class _CreateVaultPageState extends State<CreateVaultPage> {
   }
 
   Future<void> _create() async {
+    final l10n = AppLocalizations.of(context);
     final controller = AppScope.of(context);
     if (_password.text != _confirmation.text) {
-      showVaultError(context, ArgumentError('Master passwords do not match.'));
+      showVaultMessage(context, l10n.masterPasswordsMismatch);
       return;
     }
     try {
@@ -42,9 +44,10 @@ class _CreateVaultPageState extends State<CreateVaultPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final controller = AppScope.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Create vault')),
+      appBar: AppBar(title: Text(l10n.createVault)),
       body: Center(
           child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
@@ -56,10 +59,10 @@ class _CreateVaultPageState extends State<CreateVaultPage> {
               obscureText: true,
               autocorrect: false,
               enableSuggestions: false,
-              decoration: const InputDecoration(
-                  labelText: 'Master password',
-                  helperText:
-                      'At least 12 characters. A long passphrase works well.')),
+              decoration: InputDecoration(
+                  labelText: l10n.masterPassword,
+                  helperMaxLines: 3,
+                  helperText: l10n.masterPasswordHint)),
           const SizedBox(height: 16),
           TextField(
               key: const ValueKey('confirm-password'),
@@ -69,7 +72,7 @@ class _CreateVaultPageState extends State<CreateVaultPage> {
               autocorrect: false,
               enableSuggestions: false,
               decoration:
-                  const InputDecoration(labelText: 'Confirm master password')),
+                  InputDecoration(labelText: l10n.confirmMasterPassword)),
           const SizedBox(height: 16),
           CheckboxListTile(
               key: const ValueKey('no-recovery-confirmation'),
@@ -77,15 +80,14 @@ class _CreateVaultPageState extends State<CreateVaultPage> {
               onChanged: controller.busy
                   ? null
                   : (value) => setState(() => _understands = value ?? false),
-              title: const Text(
-                  'I understand that my master password cannot be recovered.')),
+              title: Text(l10n.noRecoveryAcknowledgement)),
           const SizedBox(height: 16),
           FilledButton(
               key: const ValueKey('create-encrypted-vault'),
               onPressed: _understands && !controller.busy ? _create : null,
-              child: const Text('Create encrypted vault')),
+              child: Text(l10n.createEncryptedVault)),
           if (controller.busy)
-            const Padding(
+            Padding(
                 padding: EdgeInsets.all(16), child: LinearProgressIndicator()),
         ]),
       )),

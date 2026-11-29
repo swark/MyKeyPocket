@@ -6,6 +6,8 @@ import '../support/test_vault.dart';
 void main() {
   testWidgets('onboarding opens the create-vault form with no recovery warning',
       (tester) async {
+    tester.binding.platformDispatcher.localesTestValue = [const Locale('en')];
+    addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
     final controller = await tester.runAsync(() => testController());
     await tester.pumpWidget(MyKeyPocketApp(controller: controller!));
     await tester.pumpAndSettle();
@@ -23,6 +25,8 @@ void main() {
 
   testWidgets('locking from a nested page removes access to vault content',
       (tester) async {
+    tester.binding.platformDispatcher.localesTestValue = [const Locale('en')];
+    addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
     final controller = await tester.runAsync(() async {
       final value = await testController();
       await value.create(testPassword);

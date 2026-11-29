@@ -14,6 +14,8 @@ void main() {
   testWidgets(
       'encrypted vault creation, backup, restore, and restart on iPhone',
       (tester) async {
+    tester.binding.platformDispatcher.localesTestValue = [const Locale('en')];
+    addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
     final files = MemoryVaultFiles();
     final controller = await testController(files: files);
     await tester.pumpWidget(MyKeyPocketApp(controller: controller));

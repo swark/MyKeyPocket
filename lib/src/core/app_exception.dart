@@ -20,10 +20,18 @@ final class InvalidVaultException extends AppException {
 }
 
 final class UnsupportedVaultVersionException extends AppException {
-  const UnsupportedVaultVersionException(int version)
+  const UnsupportedVaultVersionException(this.version)
       : super('Vault format version $version is not supported.');
+
+  final int version;
 }
 
 final class FeatureNotReadyException extends AppException {
   const FeatureNotReadyException(super.message);
+}
+
+final class MasterPasswordPolicyException extends AppException {
+  const MasterPasswordPolicyException()
+      : super(
+            'Use a master password of at least 12 characters (up to 1024 UTF-8 bytes).');
 }

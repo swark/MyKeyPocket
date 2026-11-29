@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:my_key_pocket/src/app/app_dependencies.dart';
 import 'package:my_key_pocket/src/app/app_routes.dart';
 import 'package:my_key_pocket/src/app/app_scope.dart';
 import 'package:my_key_pocket/src/app/vault_controller.dart';
 import 'package:my_key_pocket/src/domain/models/vault_item.dart';
+import 'package:my_key_pocket/src/l10n/generated/app_localizations.dart';
 import 'package:my_key_pocket/src/presentation/pages/change_password_page.dart';
 import 'package:my_key_pocket/src/presentation/pages/create_vault_page.dart';
 import 'package:my_key_pocket/src/presentation/pages/item_detail_page.dart';
@@ -90,6 +92,15 @@ class _MyKeyPocketAppState extends State<MyKeyPocketApp>
           return MaterialApp(
             navigatorKey: _navigator,
             title: 'MyKeyPocket',
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              ...GlobalMaterialLocalizations.delegates,
+            ],
+            // Chinese messages share a zh base; select Hant for native controls.
+            supportedLocales: const [
+              Locale('en'),
+              Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+            ],
             debugShowCheckedModeBanner: false,
             theme: ThemeData(
                 useMaterial3: true,
@@ -109,18 +120,32 @@ class _MyKeyPocketAppState extends State<MyKeyPocketApp>
                           child: view));
             },
             home: controller == null
-                ? Scaffold(
-                    body: Center(
-                        child: snapshot.hasError
-                            ? Column(mainAxisSize: MainAxisSize.min, children: [
-                                const Text(
-                                    'Unable to open local encrypted storage.'),
-                                TextButton(
-                                    onPressed: () =>
-                                        setState(() => _loading = _load()),
-                                    child: const Text('Retry')),
-                              ])
-                            : const CircularProgressIndicator()))
+                ? Builder(
+                    builder: (context) => Scaffold(
+                        body: Center(
+                            child: snapshot.hasError
+                                ? Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                        Text(AppLocalizations.of(context)
+                                            .storageOpenError),
+                                        TextButton(
+                                            onPressed: () {
+                                              final loading = _load();
+                                              // A fast failure can arrive before
+                                              // FutureBuilder subscribes on the
+                                              // next frame. It still displays
+                                              // the error from this future.
+                                              loading.ignore();
+                                              setState(() {
+                                                _loading = loading;
+                                              });
+                                            },
+                                            child: Text(
+                                                AppLocalizations.of(context)
+                                                    .retry)),
+                                      ])
+                                : const CircularProgressIndicator())))
                 : _VaultGate(controller: controller),
             onGenerateRoute: (settings) {
               final Widget page = switch (settings.name) {

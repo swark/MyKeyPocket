@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:my_key_pocket/src/app/app_dependencies.dart';
+import 'package:my_key_pocket/src/core/app_exception.dart';
 import 'package:my_key_pocket/src/core/identifiers.dart';
 import 'package:my_key_pocket/src/core/security_defaults.dart';
 import 'package:my_key_pocket/src/domain/models/encrypted_vault.dart';
@@ -48,8 +49,7 @@ class VaultController extends ChangeNotifier {
 
   static void validateNewPassword(String password) {
     if (password.runes.length < 12 || utf8.encode(password).length > 1024) {
-      throw ArgumentError(
-          'Use a master password of at least 12 characters (up to 1024 UTF-8 bytes).');
+      throw const MasterPasswordPolicyException();
     }
   }
 

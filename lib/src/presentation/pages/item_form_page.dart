@@ -3,6 +3,7 @@ import 'package:my_key_pocket/src/app/app_scope.dart';
 import 'package:my_key_pocket/src/core/identifiers.dart';
 import 'package:my_key_pocket/src/domain/models/password_generation_options.dart';
 import 'package:my_key_pocket/src/domain/models/vault_item.dart';
+import 'package:my_key_pocket/src/l10n/generated/app_localizations.dart';
 import 'package:my_key_pocket/src/presentation/widgets/vault_actions.dart';
 
 class ItemFormPage extends StatefulWidget {
@@ -38,9 +39,10 @@ class _ItemFormPageState extends State<ItemFormPage> {
   }
 
   Future<void> _save() async {
+    final l10n = AppLocalizations.of(context);
     final controller = AppScope.of(context);
     if (_fields[0].text.trim().isEmpty) {
-      showVaultError(context, ArgumentError('A title is required.'));
+      showVaultMessage(context, l10n.titleRequired);
       return;
     }
     final now = DateTime.now().toUtc();
@@ -71,20 +73,21 @@ class _ItemFormPageState extends State<ItemFormPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final controller = AppScope.of(context);
-    const labels = [
-      'Title',
-      'Username',
-      'Password',
-      'URL',
-      'Notes',
-      'Tags (comma-separated)'
+    final labels = [
+      l10n.title,
+      l10n.username,
+      l10n.password,
+      l10n.url,
+      l10n.notes,
+      l10n.tagsCommaSeparated
     ];
     return Scaffold(
       appBar: AppBar(
           title: Text(widget.item == null
-              ? 'Add password item'
-              : 'Edit password item')),
+              ? l10n.addPasswordItem
+              : l10n.editPasswordItem)),
       body: Center(
           child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 640),
@@ -103,7 +106,7 @@ class _ItemFormPageState extends State<ItemFormPage> {
                     labelText: labels[index],
                     suffixIcon: index == 2
                         ? IconButton(
-                            tooltip: 'Generate password',
+                            tooltip: l10n.generatePassword,
                             onPressed: controller.busy
                                 ? null
                                 : () async {
@@ -122,7 +125,7 @@ class _ItemFormPageState extends State<ItemFormPage> {
           FilledButton(
               key: const ValueKey('save-item'),
               onPressed: controller.busy ? null : _save,
-              child: const Text('Save encrypted item')),
+              child: Text(l10n.saveEncryptedItem)),
           if (controller.busy) const LinearProgressIndicator(),
         ]),
       )),

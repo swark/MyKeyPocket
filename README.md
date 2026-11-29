@@ -33,6 +33,19 @@ For the current scope and backup walkthrough, see
 Drive or an enabled Google Drive location through the iOS Files picker; cloud
 upload completion is managed by the selected provider.
 
+## Languages
+
+The interface supports English and Traditional Chinese and follows the device's
+preferred supported language. Other languages fall back to English. iOS also
+declares `en` and `zh-Hant` so system file pickers can follow the app language.
+Vault contents, passwords, filenames, and the encrypted file format are unchanged
+when switching languages.
+
+Translations live in `lib/src/l10n/app_en.arb` and `app_zh.arb` (Traditional
+Chinese). The `app_zh_Hant.arb` locale inherits the Chinese messages. Run
+`flutter pub get` or `flutter gen-l10n` to regenerate the ignored Dart files.
+The implementation uses Flutter's [localization support](https://docs.flutter.dev/ui/internationalization).
+
 ## Local setup
 
 The scaffold uses Flutter 3.47.8 and Dart 3.13.7. The iOS bundle identifier is

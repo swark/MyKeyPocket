@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_key_pocket/src/app/app_scope.dart';
+import 'package:my_key_pocket/src/l10n/generated/app_localizations.dart';
 import 'package:my_key_pocket/src/presentation/widgets/vault_actions.dart';
 
 class ChangePasswordPage extends StatefulWidget {
@@ -20,9 +21,9 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
   }
 
   Future<void> _change() async {
+    final l10n = AppLocalizations.of(context);
     if (_fields[1].text != _fields[2].text) {
-      showVaultError(
-          context, ArgumentError('New master passwords do not match.'));
+      showVaultMessage(context, l10n.newMasterPasswordsMismatch);
       return;
     }
     final controller = AppScope.of(context);
@@ -41,14 +42,15 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final controller = AppScope.of(context);
-    const labels = [
-      'Current master password',
-      'New master password',
-      'Confirm new master password'
+    final labels = [
+      l10n.currentMasterPassword,
+      l10n.newMasterPassword,
+      l10n.confirmNewMasterPassword
     ];
     return Scaffold(
-      appBar: AppBar(title: const Text('Change master password')),
+      appBar: AppBar(title: Text(l10n.changeMasterPassword)),
       body: ListView(padding: const EdgeInsets.all(24), children: [
         for (var i = 0; i < 3; i++) ...[
           TextField(
@@ -60,12 +62,11 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
               decoration: InputDecoration(labelText: labels[i])),
           const SizedBox(height: 16),
         ],
-        const Text(
-            'Existing exported backups keep their previous password. Export a new backup after this change.'),
+        Text(l10n.oldBackupsWarning),
         const SizedBox(height: 16),
         FilledButton(
             onPressed: controller.busy ? null : _change,
-            child: const Text('Change and lock vault')),
+            child: Text(l10n.changeAndLock)),
         if (controller.busy) const LinearProgressIndicator(),
       ]),
     );

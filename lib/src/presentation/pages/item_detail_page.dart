@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:my_key_pocket/src/app/app_routes.dart';
 import 'package:my_key_pocket/src/app/app_scope.dart';
 import 'package:my_key_pocket/src/core/security_defaults.dart';
+import 'package:my_key_pocket/src/l10n/generated/app_localizations.dart';
 import 'package:my_key_pocket/src/presentation/widgets/vault_actions.dart';
 
 class ItemDetailPage extends StatefulWidget {
@@ -26,6 +27,7 @@ class _ItemDetailPageState extends State<ItemDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final controller = AppScope.of(context);
     final item =
         controller.items.where((v) => v.id == widget.itemId).firstOrNull;
@@ -33,7 +35,7 @@ class _ItemDetailPageState extends State<ItemDetailPage> {
     return Scaffold(
         appBar: AppBar(title: Text(item.title), actions: [
           IconButton(
-              tooltip: 'Edit',
+              tooltip: l10n.edit,
               onPressed: controller.busy
                   ? null
                   : () => Navigator.pushNamed(context, AppRoutes.editItem,
@@ -42,30 +44,30 @@ class _ItemDetailPageState extends State<ItemDetailPage> {
         ]),
         body: ListView(padding: const EdgeInsets.all(24), children: [
           ListTile(
-              title: const Text('Username'),
+              title: Text(l10n.username),
               subtitle: Text(item.username),
               trailing: IconButton(
-                  tooltip: 'Copy username',
+                  tooltip: l10n.copyUsername,
                   onPressed: () => unawaited(_copy(item.username)),
                   icon: const Icon(Icons.copy))),
           ListTile(
-              title: const Text('Password'),
+              title: Text(l10n.password),
               subtitle: Text(_reveal ? item.password : '••••••••••••'),
               trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                 IconButton(
-                    tooltip: _reveal ? 'Hide password' : 'Show password',
+                    tooltip: _reveal ? l10n.hidePassword : l10n.showPassword,
                     onPressed: () => setState(() => _reveal = !_reveal),
                     icon: Icon(
                         _reveal ? Icons.visibility_off : Icons.visibility)),
                 IconButton(
-                    tooltip: 'Copy password',
+                    tooltip: l10n.copyPassword,
                     onPressed: () => unawaited(_copy(item.password)),
                     icon: const Icon(Icons.copy)),
               ])),
-          ListTile(title: const Text('URL'), subtitle: Text(item.url)),
-          ListTile(title: const Text('Notes'), subtitle: Text(item.notes)),
+          ListTile(title: Text(l10n.url), subtitle: Text(item.url)),
+          ListTile(title: Text(l10n.notes), subtitle: Text(item.notes)),
           ListTile(
-              title: const Text('Tags'), subtitle: Text(item.tags.join(', '))),
+              title: Text(l10n.tags), subtitle: Text(item.tags.join(', '))),
           TextButton(
               onPressed: controller.busy
                   ? null
@@ -73,18 +75,17 @@ class _ItemDetailPageState extends State<ItemDetailPage> {
                       final confirmed = await showDialog<bool>(
                           context: context,
                           builder: (context) => AlertDialog(
-                                  title: const Text('Permanently delete item?'),
-                                  content: const Text(
-                                      'There is no trash or undo. Older exported backups may still contain it.'),
+                                  title: Text(l10n.deleteItemQuestion),
+                                  content: Text(l10n.deleteItemWarning),
                                   actions: [
                                     TextButton(
                                         onPressed: () =>
                                             Navigator.pop(context, false),
-                                        child: const Text('Cancel')),
+                                        child: Text(l10n.cancel)),
                                     FilledButton(
                                         onPressed: () =>
                                             Navigator.pop(context, true),
-                                        child: const Text('Delete')),
+                                        child: Text(l10n.delete)),
                                   ]));
                       if (confirmed != true ||
                           !context.mounted ||
@@ -97,7 +98,7 @@ class _ItemDetailPageState extends State<ItemDetailPage> {
                         if (context.mounted) showVaultError(context, error);
                       }
                     },
-              child: const Text('Delete item')),
+              child: Text(l10n.deleteItem)),
         ]));
   }
 }

@@ -97,7 +97,30 @@ The original scaffold's native report is at `build/ios/poc-native-tests.xcresult
 The final crypto/file-picker report is
 `build/ios/poc-crypto-native-final.xcresult`.
 
-## Physical iPhone later
+## Interface languages
+
+The app supports English and Traditional Chinese, following the device's
+preferred supported language. On iOS, the app declares `en` and `zh-Hant`,
+including native system UI. Unsupported languages fall back to English.
+Changing the language translates the interface only; it does not rewrite vault
+contents, master passwords, or authenticated file metadata.
+
+The language-specific integration workflow creates a vault in Chinese, saves
+mixed Chinese/English content, exports and restores an encrypted backup using
+a memory file provider, then switches to English, restarts, and unlocks again:
+
+```sh
+flutter test integration_test/chinese_smoke_test.dart -d DEVICE_ID
+```
+
+Verified on 2026-11-29: static analysis clean; all 30 unit/application/widget
+tests and all 4 iOS simulator integration tests passed. Language verification
+used a fresh iPhone 18 Pro simulator named `MyKeyPocket_Chinese_Verification`
+on iOS 27.0 after the older POC simulator stalled during startup. No existing
+simulator data was erased. Remote cloud upload/download still requires separate
+device/account verification.
+
+## Physical iPhone
 
 Open `ios/Runner.xcworkspace` in Xcode and select the desired development team
 under Signing & Capabilities. A physical-device build requires the device to be

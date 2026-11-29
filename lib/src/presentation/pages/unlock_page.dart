@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_key_pocket/src/app/app_scope.dart';
+import 'package:my_key_pocket/src/l10n/generated/app_localizations.dart';
 import 'package:my_key_pocket/src/presentation/widgets/vault_actions.dart';
 
 class UnlockPage extends StatefulWidget {
@@ -30,9 +31,10 @@ class _UnlockPageState extends State<UnlockPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final controller = AppScope.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Unlock vault')),
+      appBar: AppBar(title: Text(l10n.unlockVault)),
       body: Center(
           child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
@@ -46,15 +48,15 @@ class _UnlockPageState extends State<UnlockPage> {
               obscureText: true,
               autocorrect: false,
               enableSuggestions: false,
-              decoration: const InputDecoration(labelText: 'Master password')),
+              decoration: InputDecoration(labelText: l10n.masterPassword)),
           const SizedBox(height: 16),
           FilledButton(
               key: const ValueKey('unlock-vault'),
               onPressed: controller.busy ? null : _unlock,
-              child: const Text('Unlock')),
+              child: Text(l10n.unlock)),
           TextButton(
               onPressed: controller.busy ? null : () => importBackup(context),
-              child: const Text('Restore another encrypted backup')),
+              child: Text(l10n.restoreAnotherBackup)),
           if (controller.busy) const LinearProgressIndicator(),
         ]),
       )),
