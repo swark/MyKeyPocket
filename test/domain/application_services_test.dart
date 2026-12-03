@@ -72,6 +72,28 @@ void main() {
         isTrue,
       );
     });
+
+    test('unlock and repeated background events keep the original deadline',
+        () {
+      final start = DateTime.utc(2026, 12, 3);
+      const delay = Duration(minutes: 1);
+      final service = LockService()
+        ..markBackgrounded(start)
+        ..markBackgrounded(start.add(const Duration(seconds: 55)))
+        ..unlock(
+          VaultUnlockResult(
+            body: VaultBody.empty(),
+            session: _FakeVaultSession('vault-1'),
+          ),
+          now: start.add(const Duration(seconds: 58)),
+        );
+      final deadline = start.add(delay);
+      expect(service.shouldLock(now: deadline, delay: delay), isTrue);
+      service.lock();
+      expect(service.backgroundLockDue(now: deadline, delay: delay), isTrue);
+      service.markForegrounded();
+      expect(service.backgroundLockDue(now: deadline, delay: delay), isFalse);
+    });
   });
 }
 

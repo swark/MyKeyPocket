@@ -18,17 +18,22 @@ final class DartCryptoAdapter implements CryptoPort {
   static final _cipher = AesGcm.with256bits();
   static final _random = Random.secure();
 
-  static Uint8List _randomBytes(int length) => Uint8List.fromList(
-      List<int>.generate(length, (_) => _random.nextInt(256)));
+  static Uint8List _randomBytes(int length) {
+    final bytes = Uint8List(length);
+    for (var i = 0; i < bytes.length; i++) {
+      bytes[i] = _random.nextInt(256);
+    }
+    return bytes;
+  }
 
   static Future<SecretKeyData> _derive(
       String password, KdfParameters kdf) async {
-    if (password.isEmpty || utf8.encode(password).length > 1024) {
+    if (password.isEmpty || password.length > 1024) {
       throw const InvalidVaultException();
     }
     // Do not block Flutter's UI isolate. No password or derived KEK is persisted.
     final bytes = await Isolate.run(() async {
-      final input = Uint8List.fromList(utf8.encode(password));
+      final input = utf8.encode(password);
       final state = DartArgon2id(
               parallelism: kdf.parallelism,
               memory: kdf.memoryCostKiB,
@@ -38,6 +43,7 @@ final class DartCryptoAdapter implements CryptoPort {
           .newState();
       List<int>? derived;
       try {
+        if (input.length > 1024) throw const InvalidVaultException();
         derived = await state.deriveKeyBytes(
             password: input, nonce: base64Decode(kdf.saltBase64));
         return Uint8List.fromList(derived);
@@ -47,12 +53,7 @@ final class DartCryptoAdapter implements CryptoPort {
         state.tryReleaseMemory();
       }
     });
-    try {
-      return SecretKeyData(Uint8List.fromList(bytes),
-          overwriteWhenDestroyed: true);
-    } finally {
-      bytes.fillRange(0, bytes.length, 0);
-    }
+    return SecretKeyData(bytes, overwriteWhenDestroyed: true);
   }
 
   static KdfParameters _kdf() => KdfParameters(
@@ -93,17 +94,16 @@ final class DartCryptoAdapter implements CryptoPort {
         ciphertextBase64: base64Encode([...box.cipherText, ...box.mac.bytes]));
   }
 
-  static Future<Uint8List> _decrypt(
+  static Future<List<int>> _decrypt(
       AeadPayload payload, SecretKey key, List<int> aad) async {
     final combined = base64Decode(payload.ciphertextBase64);
     final split = combined.length - 16;
-    final bytes = await _cipher.decrypt(
+    return _cipher.decrypt(
         SecretBox(combined.sublist(0, split),
             nonce: base64Decode(payload.nonceBase64),
             mac: Mac(combined.sublist(split))),
         secretKey: key,
         aad: aad);
-    return bytes is Uint8List ? bytes : Uint8List.fromList(bytes);
   }
 
   @override
@@ -116,14 +116,19 @@ final class DartCryptoAdapter implements CryptoPort {
       throw ArgumentError('Use the non-sensitive default vault name.');
     VaultCodec.validateBody(body);
     final draft = _envelope(vaultId, _kdf());
-    final kek = await _derive(masterPassword, draft.kdf);
     final session = _DartVaultSession(
         vaultId, SecretKeyData(_randomBytes(32), overwriteWhenDestroyed: true));
     try {
-      final wrapped =
-          await _encrypt(session.key.bytes, kek, VaultCodec.wrapAad(draft));
+      final kek = await _derive(masterPassword, draft.kdf);
+      late final AeadPayload wrapped;
+      try {
+        wrapped =
+            await _encrypt(session.key.bytes, kek, VaultCodec.wrapAad(draft));
+      } finally {
+        kek.destroy();
+      }
       session.wrappedKey = wrapped.ciphertextBase64;
-      final bytes = Uint8List.fromList(utf8.encode(jsonEncode(body.toJson())));
+      final bytes = VaultCodec.encodeBody(body);
       late final AeadPayload payload;
       try {
         payload =
@@ -140,8 +145,6 @@ final class DartCryptoAdapter implements CryptoPort {
     } on Object {
       session.close();
       rethrow;
-    } finally {
-      kek.destroy();
     }
   }
 
@@ -149,12 +152,16 @@ final class DartCryptoAdapter implements CryptoPort {
   Future<VaultUnlockResult> unlockWithMasterPassword(
       {required EncryptedVault vault, required String masterPassword}) async {
     VaultCodec.validate(vault);
-    SecretKeyData? kek;
     _DartVaultSession? session;
     try {
-      kek = await _derive(masterPassword, vault.kdf);
-      final bytes =
-          await _decrypt(vault.wrappedKey, kek, VaultCodec.wrapAad(vault));
+      final kek = await _derive(masterPassword, vault.kdf);
+      late final List<int> bytes;
+      try {
+        bytes =
+            await _decrypt(vault.wrappedKey, kek, VaultCodec.wrapAad(vault));
+      } finally {
+        kek.destroy();
+      }
       try {
         session = _DartVaultSession(
             vault.vaultId,
@@ -167,8 +174,6 @@ final class DartCryptoAdapter implements CryptoPort {
     } on Object {
       session?.close();
       throw const InvalidVaultException();
-    } finally {
-      kek?.destroy();
     }
   }
 
@@ -207,7 +212,7 @@ final class DartCryptoAdapter implements CryptoPort {
     VaultCodec.validateBody(body);
     final owned = _require(session, currentVault.vaultId,
         wrappedKey: currentVault.wrappedKey.ciphertextBase64);
-    final bytes = Uint8List.fromList(utf8.encode(jsonEncode(body.toJson())));
+    final bytes = VaultCodec.encodeBody(body);
     try {
       final payload =
           await _encrypt(bytes, owned.key, VaultCodec.payloadAad(currentVault));

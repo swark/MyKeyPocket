@@ -15,6 +15,22 @@ in both directions; tests also cover authentication failure, bounds, key rotatio
 closed/stale sessions, encrypted rollback, and crash recovery. This testing does
 not constitute an independent security audit.
 
+Development check: `dart run tool/crypto_probe.dart` measures empty-vault
+creation and five unlocks with a public fixture. Use release builds on the
+oldest supported physical devices to measure latency and peak memory before
+selecting any future KDF profile. RFC 9106's memory-constrained recommendation
+uses four lanes. The v1 format uses one lane.
+
+Review priorities are offline guessing of backups, GCM nonce uniqueness per
+key, key and plaintext lifetime, and rejection of malformed imports. Authenticated
+backup data still needs bounds and schema validation. The app wipes mutable byte
+buffers it owns. Dart strings, parsed objects, and library internals have their
+own memory lifetimes. The v1 format authenticates file contents, while a complete
+older valid backup can still be restored.
+
+References: [RFC 9106 §7.4](https://www.rfc-editor.org/rfc/rfc9106.html#section-7.4)
+and [NIST SP 800-38D](https://csrc.nist.gov/pubs/sp/800/38/d/final).
+
 Master-password changes generate a new DEK and re-encrypt the payload, rather
 than just rewrapping the old DEK. This makes old device unlock material ineffective
 against the new file. Existing exported files retain their original password.

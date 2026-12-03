@@ -144,8 +144,14 @@ final class VaultFilesBridge: NSObject, UIDocumentPickerDelegate, UIAdaptivePres
         let values = try readable.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])
         guard values.isRegularFile == true, let size = values.fileSize,
               size <= maxBytes else { throw CocoaError(.fileReadTooLarge) }
-        let data = try Data(contentsOf: readable)
-        guard data.count <= maxBytes else { throw CocoaError(.fileReadTooLarge) }
+        let file = try FileHandle(forReadingFrom: readable)
+        defer { try? file.close() }
+        var data = Data()
+        while let chunk = try file.read(upToCount: min(64 * 1024, maxBytes + 1 - data.count)),
+              !chunk.isEmpty {
+          guard chunk.count <= maxBytes - data.count else { throw CocoaError(.fileReadTooLarge) }
+          data.append(chunk)
+        }
         return data
       }
     }

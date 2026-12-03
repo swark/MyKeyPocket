@@ -13,6 +13,7 @@ void showVaultError(BuildContext context, Object error) {
   // Present localized messages rather than raw platform or exception details.
   final message = switch (error) {
     VaultNotFoundException _ => l10n.vaultNotFoundError,
+    VaultOperationLockedException _ => l10n.vaultOperationLockedError,
     InvalidVaultException _ => l10n.invalidVaultError,
     final UnsupportedVaultVersionException e =>
       l10n.unsupportedVaultVersionError(e.version),

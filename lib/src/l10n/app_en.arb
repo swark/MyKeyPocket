@@ -7,7 +7,7 @@
   "backupLocationHint": "Backups use .mkpvault files. Choose iCloud Drive or an enabled Google Drive location in Files.",
   "createVault": "Create vault",
   "masterPassword": "Master password",
-  "masterPasswordHint": "At least 12 characters. A long passphrase works well.",
+  "masterPasswordHint": "Use a unique passphrase of 5–7 randomly chosen, unrelated words. At least 12 characters.",
   "confirmMasterPassword": "Confirm master password",
   "noRecoveryAcknowledgement": "I understand that my master password cannot be recovered.",
   "createEncryptedVault": "Create encrypted vault",
@@ -74,6 +74,7 @@
   "storageOpenError": "Unable to open local encrypted storage.",
   "retry": "Retry",
   "vaultNotFoundError": "No active vault exists.",
+  "vaultOperationLockedError": "The app locked during this operation. Please try again.",
   "invalidVaultError": "Unable to unlock the vault. The password may be incorrect or the vault may be damaged.",
   "unsupportedVaultVersionError": "Vault format version {version} is not supported.",
   "@unsupportedVaultVersionError": {

@@ -100,8 +100,15 @@ abstract final class VaultCodec {
           item.updatedAt.isBefore(item.createdAt))
         throw const InvalidVaultException();
     }
-    if (utf8.encode(jsonEncode(body.toJson())).length > maxBodyBytes)
+  }
+
+  static Uint8List encodeBody(VaultBody body) {
+    final bytes = utf8.encode(jsonEncode(body.toJson()));
+    if (bytes.length > maxBodyBytes) {
+      bytes.fillRange(0, bytes.length, 0);
       throw const InvalidVaultException();
+    }
+    return bytes;
   }
 
   /// Fixed-order ASCII JSON arrays: see docs/vault-format-v1.md.

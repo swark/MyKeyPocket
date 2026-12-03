@@ -112,6 +112,47 @@ void main() {
     expect((await controller.dependencies.storage.readActiveVault())!.toJson(),
         original.toJson());
   });
+
+  test('locking during export verification prevents opening the picker',
+      () async {
+    final files = MemoryVaultFiles();
+    final controller = await testController(files: files);
+    await controller.create(testPassword);
+
+    final pending = controller.export(testPassword);
+    controller.lock();
+    await expectLater(pending, throwsA(isA<VaultOperationLockedException>()));
+    expect(files.exports, 0);
+    expect(controller.isUnlocked, isFalse);
+  });
+
+  test('locking during import preserves the existing vault', () async {
+    final controller = await testController();
+    await controller.create(testPassword);
+    final storage = controller.dependencies.storage;
+    final original = (await storage.readActiveVault())!;
+    final other = await testController();
+    await other.create(testPassword);
+    final replacement = (await other.dependencies.storage.readActiveVault())!;
+
+    final pending = controller.import(replacement, testPassword);
+    controller.lock();
+    await expectLater(pending, throwsA(isA<VaultOperationLockedException>()));
+    expect((await storage.readActiveVault())!.vaultId, original.vaultId);
+    expect(controller.isUnlocked, isFalse);
+  });
+
+  test('creation committed during lock can be unlocked without a restart',
+      () async {
+    final controller = await testController();
+    final pending = controller.create(testPassword);
+    controller.lock();
+    await expectLater(pending, throwsA(isA<VaultOperationLockedException>()));
+    expect(controller.hasVault, isTrue);
+    expect(controller.isUnlocked, isFalse);
+    await controller.unlock(testPassword);
+    expect(controller.isUnlocked, isTrue);
+  });
 }
 
 class _FailingStorage implements StoragePort {

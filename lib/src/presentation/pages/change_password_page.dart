@@ -59,7 +59,10 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
               autocorrect: false,
               enableSuggestions: false,
               enabled: !controller.busy,
-              decoration: InputDecoration(labelText: labels[i])),
+              decoration: InputDecoration(
+                  labelText: labels[i],
+                  helperMaxLines: 4,
+                  helperText: i == 1 ? l10n.masterPasswordHint : null)),
           const SizedBox(height: 16),
         ],
         Text(l10n.oldBackupsWarning),

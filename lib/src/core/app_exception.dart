@@ -11,6 +11,11 @@ final class VaultNotFoundException extends AppException {
   const VaultNotFoundException() : super('No active vault exists.');
 }
 
+final class VaultOperationLockedException extends AppException {
+  const VaultOperationLockedException()
+      : super('The app locked during this operation. Please try again.');
+}
+
 final class InvalidVaultException extends AppException {
   const InvalidVaultException()
       : super(

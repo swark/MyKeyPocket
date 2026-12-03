@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:my_key_pocket/src/domain/models/encrypted_vault.dart';
 import 'package:my_key_pocket/src/domain/ports/storage_port.dart';
 import 'package:my_key_pocket/src/infrastructure/crypto/vault_codec.dart';
@@ -17,11 +19,26 @@ final class LocalStorageAdapter implements StoragePort {
     await pending.rename(target.path);
   }
 
+  Future<Uint8List> _readBounded(File file) async {
+    const maxBytes = VaultCodec.maxFileBytes;
+    if (await file.length() > maxBytes) {
+      throw const FormatException('Vault file is too large.');
+    }
+    final bytes = BytesBuilder(copy: false);
+    await for (final chunk in file.openRead(0, maxBytes + 1)) {
+      if (bytes.length + chunk.length > maxBytes) {
+        throw const FormatException('Vault file is too large.');
+      }
+      bytes.add(chunk);
+    }
+    return bytes.takeBytes();
+  }
+
   Future<void> _prepare() async {
     await directory.create(recursive: true);
     // A journal means the previous operation did not commit. Recover first.
     if (await _backup.exists()) {
-      final bytes = await _backup.readAsBytes();
+      final bytes = await _readBounded(_backup);
       VaultCodec.decode(bytes);
       await _replace(_active, bytes);
       await _backup.delete();
@@ -43,10 +60,7 @@ final class LocalStorageAdapter implements StoragePort {
   @override
   Future<EncryptedVault?> readActiveVault() => _run(() async {
         if (!await _active.exists()) return null;
-        if (await _active.length() > VaultCodec.maxFileBytes) {
-          throw const FormatException('Vault file is too large.');
-        }
-        return VaultCodec.decode(await _active.readAsBytes());
+        return VaultCodec.decode(await _readBounded(_active));
       });
 
   @override
@@ -58,7 +72,7 @@ final class LocalStorageAdapter implements StoragePort {
         if (!await _active.exists()) return null;
         if (await _backup.exists())
           throw StateError('A vault transaction is in progress.');
-        await _replace(_backup, await _active.readAsBytes());
+        await _replace(_backup, await _readBounded(_active));
         return const TemporaryBackupToken('rollback');
       });
 
@@ -70,7 +84,7 @@ final class LocalStorageAdapter implements StoragePort {
   Future<void> restoreTemporaryBackup(TemporaryBackupToken token) =>
       _run(() async {
         _check(token);
-        final bytes = await _backup.readAsBytes();
+        final bytes = await _readBounded(_backup);
         VaultCodec.decode(bytes);
         await _replace(_active, bytes);
       });

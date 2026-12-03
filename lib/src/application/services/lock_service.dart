@@ -47,11 +47,17 @@ class LockService {
   }
 
   void markBackgrounded(DateTime now) {
-    _backgroundedAt = now.toUtc();
+    _backgroundedAt ??= now.toUtc();
   }
 
   void markForegrounded() {
     _backgroundedAt = null;
+  }
+
+  bool backgroundLockDue({required DateTime now, required Duration delay}) {
+    final backgroundedAt = _backgroundedAt;
+    return backgroundedAt != null &&
+        !backgroundedAt.isAfter(now.toUtc().subtract(delay));
   }
 
   bool shouldLock({required DateTime now, required Duration delay}) {
@@ -63,9 +69,8 @@ class LockService {
     }
 
     final threshold = now.toUtc().subtract(delay);
-    final backgroundedAt = _backgroundedAt;
     final lastInteractionAt = _lastInteractionAt;
-    return (backgroundedAt != null && !backgroundedAt.isAfter(threshold)) ||
+    return backgroundLockDue(now: now, delay: delay) ||
         (lastInteractionAt != null && !lastInteractionAt.isAfter(threshold));
   }
 
@@ -73,7 +78,6 @@ class LockService {
     _session?.close();
     _session = null;
     _body = null;
-    _backgroundedAt = null;
     _lastInteractionAt = null;
   }
 }

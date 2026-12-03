@@ -33,7 +33,12 @@ class _CreateVaultPageState extends State<CreateVaultPage> {
       await controller.create(_password.text);
       if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
     } on Object catch (error) {
-      if (mounted) showVaultError(context, error);
+      if (mounted) {
+        showVaultError(context, error);
+        // An encrypted vault committed during a lock remains available to unlock.
+        if (controller.hasVault)
+          Navigator.of(context).popUntil((r) => r.isFirst);
+      }
     } finally {
       if (mounted) {
         _password.clear();
@@ -61,7 +66,7 @@ class _CreateVaultPageState extends State<CreateVaultPage> {
               enableSuggestions: false,
               decoration: InputDecoration(
                   labelText: l10n.masterPassword,
-                  helperMaxLines: 3,
+                  helperMaxLines: 4,
                   helperText: l10n.masterPasswordHint)),
           const SizedBox(height: 16),
           TextField(

@@ -48,18 +48,36 @@ class VaultController extends ChangeNotifier {
   }
 
   static void validateNewPassword(String password) {
-    if (password.runes.length < 12 || utf8.encode(password).length > 1024) {
+    if (password.length > 1024 || password.runes.length < 12) {
       throw const MasterPasswordPolicyException();
+    }
+    final bytes = utf8.encode(password);
+    try {
+      if (bytes.length > 1024) throw const MasterPasswordPolicyException();
+    } finally {
+      bytes.fillRange(0, bytes.length, 0);
+    }
+  }
+
+  void _checkLockEpoch(int epoch) {
+    if (_disposed ||
+        epoch != _epoch ||
+        dependencies.lock.backgroundLockDue(
+            now: DateTime.now(), delay: SecurityDefaults.autoLockDelay)) {
+      throw const VaultOperationLockedException();
     }
   }
 
   void _accept(VaultUnlockResult result, int epoch) {
-    if (_disposed || epoch != _epoch) {
+    // Creation and import may already have committed the encrypted file.
+    hasVault = true;
+    try {
+      _checkLockEpoch(epoch);
+    } on VaultOperationLockedException {
       result.session.close();
-      throw StateError('The vault was locked. Please unlock again.');
+      rethrow;
     }
     dependencies.lock.unlock(result, now: DateTime.now());
-    hasVault = true;
   }
 
   Future<void> create(String password) => _run(() async {
@@ -99,16 +117,24 @@ class VaultController extends ChangeNotifier {
         }
       });
 
-  Future<bool> export(String password) => _run(() => dependencies.transfers
-      .export(masterPassword: password, now: DateTime.now()));
+  Future<bool> export(String password) => _run(() {
+        if (!isUnlocked) throw const VaultOperationLockedException();
+        final epoch = _epoch;
+        return dependencies.transfers.export(
+            masterPassword: password,
+            now: DateTime.now(),
+            checkAuthorization: () => _checkLockEpoch(epoch));
+      });
 
   Future<EncryptedVault?> pickImport() =>
       _run(dependencies.transfers.pickImport);
 
   Future<void> import(EncryptedVault vault, String password) => _run(() async {
         final epoch = _epoch;
-        final result = await dependencies.transfers
-            .import(candidate: vault, masterPassword: password);
+        final result = await dependencies.transfers.import(
+            candidate: vault,
+            masterPassword: password,
+            checkAuthorization: () => _checkLockEpoch(epoch));
         _accept(result, epoch);
       });
 
@@ -125,9 +151,13 @@ class VaultController extends ChangeNotifier {
   void markInteraction() => dependencies.lock.markInteraction(DateTime.now());
   void background() => dependencies.lock.markBackgrounded(DateTime.now());
   void foreground() {
-    if (dependencies.lock.shouldLock(
-        now: DateTime.now(), delay: SecurityDefaults.autoLockDelay)) lock();
-    dependencies.lock.markForegrounded();
+    final lockService = dependencies.lock;
+    final now = DateTime.now();
+    final delay = SecurityDefaults.autoLockDelay;
+    final expired = lockService.shouldLock(now: now, delay: delay) ||
+        (busy && lockService.backgroundLockDue(now: now, delay: delay));
+    lockService.markForegrounded();
+    if (expired) lock();
   }
 
   void lock() {

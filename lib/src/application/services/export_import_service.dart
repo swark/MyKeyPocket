@@ -23,11 +23,14 @@ class ExportImportService {
   final VaultFilePort _files;
 
   Future<bool> export(
-      {required String masterPassword, required DateTime now}) async {
+      {required String masterPassword,
+      required DateTime now,
+      void Function()? checkAuthorization}) async {
     final vault = await _storage.readActiveVault();
     if (vault == null) throw const VaultNotFoundException();
     // Authenticate the exact snapshot being exported, never a UI-supplied bool.
     await _verifyExportSnapshot(vault, masterPassword);
+    checkAuthorization?.call();
     final date = now.toLocal();
     final name = 'mykeypocket-' +
         date.year.toString().padLeft(4, '0') +
@@ -50,7 +53,8 @@ class ExportImportService {
 
   Future<VaultUnlockResult> import(
       {required EncryptedVault candidate,
-      required String masterPassword}) async {
+      required String masterPassword,
+      void Function()? checkAuthorization}) async {
     if (candidate.version != 1)
       throw UnsupportedVaultVersionException(candidate.version);
     final unlocked = await _crypto.unlockWithMasterPassword(
@@ -58,12 +62,14 @@ class ExportImportService {
     TemporaryBackupToken? backup;
     try {
       final current = await _storage.readActiveVault();
+      checkAuthorization?.call();
       if (current != null) {
         backup = await _storage.createTemporaryBackup();
         if (backup == null)
           throw StateError('Unable to create an encrypted rollback file.');
         await _biometric.deleteUnlockMaterial(current.vaultId);
       }
+      checkAuthorization?.call();
       await _storage.writeActiveVaultAtomically(candidate);
       if (backup != null) await _storage.deleteTemporaryBackup(backup);
       return unlocked;
