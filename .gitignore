@@ -144,6 +144,11 @@ ios/Flutter/ephemeral/
 *.jks
 *.keystore
 *.mobileprovision
+*.p12
+*.p8
+*.pem
+*.apk
+*.aab
 
 # macOS
 .DS_Store
@@ -151,6 +156,7 @@ ios/Flutter/ephemeral/
 # Secrets and local vault files
 *.mkpvault
 *.mkpvault.tmp
+*.mkpvault.pending
 .env
 .env.*
 

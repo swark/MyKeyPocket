@@ -21,6 +21,24 @@ import UniformTypeIdentifiers
         while let presented = controller?.presentedViewController { controller = presented }
         return controller
       })
+      let clipboard = FlutterMethodChannel(name: "dev.mykeypocket/sensitive_clipboard",
+                                           binaryMessenger: registrar.messenger())
+      clipboard.setMethodCallHandler { call, result in
+        guard call.method == "copy" else { result(FlutterMethodNotImplemented); return }
+        guard let args = call.arguments as? [String: Any],
+              let text = args["text"] as? String,
+              let milliseconds = args["expiryMilliseconds"] as? Int,
+              milliseconds > 0 else {
+          result(FlutterError(code: "clipboard_unavailable", message: nil, details: nil))
+          return
+        }
+        UIPasteboard.general.setItems(
+          [[UTType.utf8PlainText.identifier: text]],
+          options: [.localOnly: true,
+                    .expirationDate: Date().addingTimeInterval(Double(milliseconds) / 1000)]
+        )
+        result(nil)
+      }
     }
   }
 }
