@@ -5,7 +5,7 @@ It is designed to encrypt vault data on-device with a master password known only
 to the user. There is no account system, backend, plaintext upload, password
 recovery, or automatic cloud synchronization.
 
-> **Current status:** working iOS encryption and manual-backup POC. Vault creation,
+> **Current status:** iOS and Android encryption and manual backup POC. Vault creation,
 > encrypted persistence, login items, lock/unlock, password changes, and encrypted
 > import/export are connected. Face ID and AutoFill are not yet enabled. This POC
 > has not received an independent security review.
@@ -30,8 +30,9 @@ See [docs/architecture.md](docs/architecture.md) and
 
 For the current scope and backup walkthrough, see
 [Encryption and cloud-backup POC](docs/crypto-backup-poc.md). Export to iCloud
-Drive or an enabled Google Drive location through the iOS Files picker; cloud
-upload completion is managed by the selected provider.
+Drive or an enabled Google Drive location through the iOS Files picker. On
+Android, choose Downloads or a provider shown in the system file picker. The
+selected provider manages cloud upload.
 
 ## Languages
 
@@ -49,7 +50,7 @@ The implementation uses Flutter's [localization support](https://docs.flutter.de
 ## Local setup
 
 The scaffold uses Flutter 3.47.8 and Dart 3.13.7. The iOS bundle identifier is
-`dev.mykeypocket`; the earlier Android runner retains `dev.mykeypocket.poc`.
+`dev.mykeypocket`. The Android POC uses `dev.mykeypocket.poc`.
 Changing the iOS identifier creates a separate app and data container. Export
 an encrypted backup from an installed older POC before switching, then restore
 it in the new app.
@@ -76,17 +77,14 @@ Skip the `simctl boot` command if the simulator is already running. See
 [iOS POC setup and verification](docs/ios-poc.md) for integration tests,
 native privacy protection, and physical-device signing.
 
-The previously built Android UI preview is retained. The new native Files and
-private-storage bridge currently targets iOS; Android integration is not yet
-connected. To build the Android runner:
+To build an Android APK for local installation:
 
 ```sh
-flutter build apk --debug --target-platform android-arm64
+flutter build apk --release
 ```
 
-The APK is written to `build/app/outputs/flutter-apk/app-debug.apk`. See
-[Android POC setup and installation](docs/android-poc.md) for toolchain paths,
-installation commands, and the preview's current boundaries.
+The test APK is written to `build/app/outputs/flutter-apk/app-release.apk` and
+uses the local debug signing key. See [Android POC setup](docs/android-poc.md).
 
 ## Security development rule
 

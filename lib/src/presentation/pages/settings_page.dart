@@ -8,14 +8,15 @@ class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
   Future<void> _export(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
+    final isAndroid = Theme.of(context).platform == TargetPlatform.android;
     final controller = AppScope.of(context);
     final password = await requestPassword(context, l10n.verifyBeforeExport);
     if (password == null || !context.mounted || !controller.isUnlocked) return;
     try {
       final completed = await controller.export(password);
       if (completed && context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l10n.exportComplete)));
+        showVaultMessage(context,
+            isAndroid ? l10n.androidExportComplete : l10n.exportComplete);
       }
     } on Object catch (error) {
       if (context.mounted) showVaultError(context, error);
@@ -25,6 +26,7 @@ class SettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final isAndroid = Theme.of(context).platform == TargetPlatform.android;
     final controller = AppScope.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settings)),
@@ -32,12 +34,16 @@ class SettingsPage extends StatelessWidget {
         Card(
             child: Padding(
                 padding: EdgeInsets.all(16),
-                child: Text(l10n.cloudBackupInstructions))),
+                child: Text(isAndroid
+                    ? l10n.androidBackupInstructions
+                    : l10n.cloudBackupInstructions))),
         ListTile(
             key: const ValueKey('export-backup'),
             leading: const Icon(Icons.file_upload_outlined),
             title: Text(l10n.exportEncryptedBackup),
-            subtitle: Text(l10n.exportPasswordHint),
+            subtitle: Text(isAndroid
+                ? l10n.androidExportPasswordHint
+                : l10n.exportPasswordHint),
             onTap: controller.busy ? null : () => _export(context)),
         ListTile(
             key: const ValueKey('restore-backup'),

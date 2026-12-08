@@ -1,7 +1,7 @@
 # Encryption and cloud-backup POC
 
-This extends the iOS POC with a working local encrypted vault and manual backup
-and restore through the system Files interface.
+The POC provides an encrypted local vault and manual backup and restore through
+the system file picker on iOS and Android.
 
 ## Included
 
@@ -15,8 +15,8 @@ and restore through the system Files interface.
 - Change the master password with a fresh DEK, then close the current session.
 
 Face ID, AutoFill, automatic cloud synchronization, and direct provider APIs
-remain outside this slice. The Android runner is retained, but the new native
-Files/storage bridge currently targets iOS.
+remain outside this slice. See [Android POC setup](android-poc.md) for Android
+installation and the Downloads backup workflow.
 
 ## Back up to iCloud Drive or Google Drive
 

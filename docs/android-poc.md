@@ -1,105 +1,66 @@
-# Android architecture POC
+# Android POC
 
-Historical note: this page describes the earlier Android APK. The active source
-now targets the iOS encryption/backup POC. Its new native file/storage bridge is
-not yet implemented on Android; see [the current scope](crypto-backup-poc.md).
+The Android APK supports the same encrypted vault format as the iOS POC. Use it
+to test vault creation, login items, lock and unlock, changing the master
+password, and manual export and restore of `.mkpvault` files.
 
-The Android POC packages the existing Flutter architecture into an installable
-debug APK. It provides onboarding, create-vault, unlock, empty-vault, item-form,
-and settings screens. The onboarding screen's **Explore app preview** button
-opens the vault shell directly, without requiring credentials.
+## Install on a phone
 
-This preview does not encrypt, persist, import, or export credentials. Biometric
-unlock is not connected. Creation and save controls remain disabled. Use it to
-review navigation, screen layout, and the Android build setup.
+Transfer the APK to the phone, open it in the file manager, and follow the
+installation prompt. If prompted, allow that file manager to install the APK.
+See [Android's installation instructions](https://support.google.com/pixelphone/answer/7391672).
 
-## Android configuration
-
-- Display name: `MyKeyPocket POC`
-- Application ID and namespace: `dev.mykeypocket.poc` (temporary)
-- Minimum Android API: 24 (Android 7.0), from the Flutter SDK
-- Compile and target API: 36, from the Flutter SDK
-- JVM target: 17
-- Gradle and Android Gradle Plugin: pinned by the generated wrapper/settings
-- APK signing: local debug key; no production signing configured
-- Android system backup disabled with `android:allowBackup="false"`
-- `FLAG_SECURE` is set by `MainActivity` to protect screenshots and system
-  previews. The Flutter privacy overlay is retained as a second layer.
-
-Debug/profile manifests include the Flutter development network permission.
-The main manifest does not request network access or storage permissions.
-
-## Toolchain on this Mac
-
-- Flutter: `/opt/homebrew/share/flutter`
-- Android SDK: `/opt/homebrew/share/android-commandlinetools`
-- JDK: `.tooling/jdk-17.0.21+9/Contents/Home` inside the project (not tracked)
-- Installed SDK packages: platform-tools, Android API 36, build-tools 36.0.0
-- Emulator: `MyKeyPocket_POC_API36`, Android 16 ARM64 default system image
-
-Flutter is configured with the SDK and JDK paths. JDK 17 was downloaded from
-Eclipse Adoptium; Android command-line tools were installed through Homebrew.
-Build tooling can additionally download its pinned NDK and Gradle dependencies.
-
-On another machine, install a JDK and Android SDK, then point Flutter at the
-machine-specific paths:
-
-```sh
-flutter config --android-sdk /path/to/android-sdk --jdk-dir /path/to/jdk
-flutter doctor -v
-```
-
-Gradle file-system watching is disabled in `android/gradle.properties` after
-observing a stall inside `NativeFileWatcher.startWatching0` on macOS 26. The
-build completed after restarting Gradle with `org.gradle.vfs.watch=false`.
-
-## Build and install
+To build locally from the project root:
 
 ```sh
 flutter pub get
-flutter analyze
-flutter test
-flutter build apk --debug --target-platform android-arm64
+flutter build apk --release
 ```
 
-APK output: `build/app/outputs/flutter-apk/app-debug.apk`.
+The installable APK is `build/app/outputs/flutter-apk/app-release.apk`. The POC
+uses application ID `dev.mykeypocket.poc` and the local debug signing key.
+It runs on Android 7.0 and newer and includes ARM64, ARMv7, and x86-64. Android
+requires the same signing key for an in-place update. Export a backup before
+uninstalling an app with an existing vault.
 
-Connect an Android 7.0+ ARM64 phone with USB debugging enabled, authorize this
-computer on the phone, and run:
+For emulator or USB debugging, use `flutter run -d DEVICE_ID` or
+`adb install -r build/app/outputs/flutter-apk/app-release.apk`.
 
-```sh
-/opt/homebrew/share/android-commandlinetools/platform-tools/adb devices
-/opt/homebrew/share/android-commandlinetools/platform-tools/adb install -r \
-  build/app/outputs/flutter-apk/app-debug.apk
-/opt/homebrew/share/android-commandlinetools/platform-tools/adb shell am start \
-  -n dev.mykeypocket.poc/.MainActivity
-```
+## Try the backup flow
 
-For hot reload, use `flutter run -d DEVICE_ID`. Build a different ABI explicitly
-if the test device is not ARM64.
+1. Open MyKeyPocket, create a vault, and save a test login.
+2. Open Settings → Export encrypted backup. Enter the master password and save
+   the file to Downloads.
+3. Delete the test item, then choose Restore encrypted backup. Select the saved
+   file and enter its master password. Confirm that the test item returns.
+4. Restart the app and unlock to verify the vault persisted.
 
-## Device checks
+The Android system picker also lists installed document providers. A signed-in
+Google Drive provider can be used when it appears. Check the provider for upload
+completion. The local workflow needs only Downloads.
 
-After installation, verify onboarding → app preview → settings, add-item form,
-back navigation, and manual lock returning to the unlock screen. Check keyboard
-resizing on the forms and background/foreground behavior. Screenshots and recent
-app thumbnails must not reveal the app contents. These native behaviors require
-device verification in addition to the Flutter widget tests.
+## Native storage and file access
 
-## Initial verification — 2026-10-30
+The active vault and its encrypted rollback journal are stored in Android's
+private `noBackupFilesDir`. The manifest sets `allowBackup=false` and the app
+window uses `FLAG_SECURE`. The
+[Storage Access Framework](https://developer.android.com/training/data-storage/shared/documents-files)
+opens and creates documents with scoped access to the chosen file. Import
+reads at most 16 MiB of encrypted data, with a one-byte check for oversize
+files. The shared Dart codec validates and authenticates the file before it
+can replace the active vault.
 
-- `flutter analyze`: no issues.
-- `flutter test`: 8 tests passed.
-- ARM64 debug APK built successfully and APK Signature Scheme v2 verified.
-- APK installed successfully on the Android 16 ARM64 emulator.
-- Cold launch reported `Status: ok`; the activity was resumed and its window
-  reached `HAS_DRAWN`.
-- `dumpsys window` confirmed `SECURE` on the activity's window.
-- Native UI smoke checks reached the vault preview, settings, and item form;
-  manual lock returned to the unlock screen.
-- Runtime error logs contained no `AndroidRuntime` or Flutter errors during
-  the smoke check.
+## Development setup
 
-`flutter doctor` still reports some Android SDK licenses as unaccepted and the
-uninstalled iOS toolchain. Neither prevented the Android POC build or emulator
-run; licenses for the installed build dependencies were accepted during setup.
+On this Mac, Flutter is in `/opt/homebrew/share/flutter`, the Android SDK is
+in `/opt/homebrew/share/android-commandlinetools`, and Java 17 is in
+`.tooling/jdk-17.0.21+9/Contents/Home`. The existing Android 16 ARM64 emulator
+is `MyKeyPocket_POC_API36`. Use `flutter doctor -v` to verify local tooling.
+
+## Verification
+
+On the Android 16 ARM64 emulator, the release-mode test APK created a vault,
+saved a test login, exported it to Downloads through the native picker, restored
+the deleted test login from that file, and unlocked it after an app restart. The
+export also decrypted with the independent Python implementation. Physical
+devices and signed-in cloud providers still need verification.

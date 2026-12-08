@@ -10,6 +10,7 @@ class OnboardingPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final controller = AppScope.of(context);
+    final isAndroid = Theme.of(context).platform == TargetPlatform.android;
     return Scaffold(
         body: SafeArea(
             child: Center(
@@ -41,7 +42,9 @@ class OnboardingPage extends StatelessWidget {
             onPressed: controller.busy ? null : () => importBackup(context),
             child: Text(l10n.restoreEncryptedBackup)),
         const SizedBox(height: 16),
-        Text(l10n.backupLocationHint),
+        Text(isAndroid
+            ? l10n.androidBackupLocationHint
+            : l10n.backupLocationHint),
         if (controller.busy) const LinearProgressIndicator(),
       ]),
     ))));
