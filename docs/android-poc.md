@@ -18,10 +18,14 @@ flutter build apk --release
 ```
 
 The installable APK is `build/app/outputs/flutter-apk/app-release.apk`. The POC
-uses application ID `dev.mykeypocket.poc` and the local debug signing key.
+uses application ID `dev.swarkkeypocket` and the local debug signing key.
 It runs on Android 7.0 and newer and includes ARM64, ARMv7, and x86-64. Android
 requires the same signing key for an in-place update. Export a backup before
 uninstalling an app with an existing vault.
+
+Android installs this package alongside the earlier `dev.mykeypocket.poc`.
+To move an existing vault, export a `.mkpvault` backup in that app and restore it
+in the new app before removing the old installation.
 
 For emulator or USB debugging, use `flutter run -d DEVICE_ID` or
 `adb install -r build/app/outputs/flutter-apk/app-release.apk`.

@@ -1,4 +1,4 @@
-package dev.mykeypocket.poc
+package dev.swarkkeypocket
 
 import android.content.Intent
 import android.os.Bundle

@@ -1,4 +1,4 @@
-package dev.mykeypocket.poc
+package dev.swarkkeypocket
 
 import android.app.Activity
 import android.content.ContentResolver

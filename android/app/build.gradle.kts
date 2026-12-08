@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "dev.mykeypocket.poc"
+    namespace = "dev.swarkkeypocket"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -15,8 +15,7 @@ android {
     }
 
     defaultConfig {
-        // Temporary identifier for installable architecture previews.
-        applicationId = "dev.mykeypocket.poc"
+        applicationId = "dev.swarkkeypocket"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

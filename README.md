@@ -50,7 +50,7 @@ The implementation uses Flutter's [localization support](https://docs.flutter.de
 ## Local setup
 
 The scaffold uses Flutter 3.47.8 and Dart 3.13.7. The iOS bundle identifier is
-`dev.mykeypocket`. The Android POC uses `dev.mykeypocket.poc`.
+`dev.mykeypocket`. Android uses `dev.swarkkeypocket`.
 Changing the iOS identifier creates a separate app and data container. Export
 an encrypted backup from an installed older POC before switching, then restore
 it in the new app.
