@@ -66,7 +66,9 @@ class SettingsPage extends StatelessWidget {
         ListTile(
             leading: Icon(Icons.content_paste_off_outlined),
             title: Text(l10n.clearClipboard),
-            subtitle: Text(l10n.clipboardTimeout)),
+            subtitle: Text(isAndroid
+                ? l10n.androidClipboardTimeout
+                : l10n.clipboardTimeout)),
         ListTile(
             leading: Icon(Icons.fingerprint),
             title: Text(l10n.biometricUnlock),

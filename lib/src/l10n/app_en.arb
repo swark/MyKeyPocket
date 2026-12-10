@@ -59,6 +59,7 @@
   "oneMinute": "1 minute",
   "clearClipboard": "Clear clipboard",
   "clipboardTimeout": "30 seconds if unchanged",
+  "androidClipboardTimeout": "Clears after 30 seconds if unchanged. If it expires in the background, it clears when you return.",
   "biometricUnlock": "Face ID / fingerprint",
   "notEnabledInPoc": "Not enabled in this POC",
   "localEncryption": "Local encryption",

@@ -59,6 +59,7 @@
   "oneMinute": "1 分鐘",
   "clearClipboard": "清除剪貼簿",
   "clipboardTimeout": "內容未變更時，於 30 秒後清除",
+  "androidClipboardTimeout": "內容未變更時，於 30 秒後清除。若在背景到期，返回 App 後清除。",
   "biometricUnlock": "Face ID／指紋辨識",
   "notEnabledInPoc": "此 POC 尚未啟用",
   "localEncryption": "本機加密",
